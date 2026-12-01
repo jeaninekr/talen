@@ -1,0 +1,6 @@
+De streekdata in deze map (*.json) is afgeleid van KanjiVG
+(https://kanjivg.tagaini.net), copyright (C) 2009-2025 Ulrich Apel.
+Licentie: Creative Commons Naamsvermelding-GelijkDelen 3.0
+(https://creativecommons.org/licenses/by-sa/3.0/).
+Aanpassing: alleen de paden, het streektype en de positie van de
+streeknummers zijn overgenomen, als JSON.

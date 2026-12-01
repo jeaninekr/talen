@@ -1,0 +1,54 @@
+name: Meldingen
+
+# GitHub rekent in UTC. Elke melding staat er twee keer in: één regel voor wintertijd
+# en één voor zomertijd. Het script stuurt alleen bij de regel die nu klopt.
+# Geplande runs kunnen een paar minuten (soms langer) later starten dan de opgegeven tijd.
+on:
+  schedule:
+    - cron: '37 6 * * 1-5'   # 07:37 Italiaans (wintertijd)
+    - cron: '37 5 * * 1-5'   # 07:37 Italiaans (zomertijd)
+    - cron: '41 11 * * 1-5'  # 12:41 Frans (wintertijd)
+    - cron: '41 10 * * 1-5'  # 12:41 Frans (zomertijd)
+    - cron: '43 18 * * 1-5'  # 19:43 Spaans (wintertijd)
+    - cron: '43 17 * * 1-5'  # 19:43 Spaans (zomertijd)
+    - cron: '47 9 * * 0,6'   # 10:47 Duits (wintertijd)
+    - cron: '47 8 * * 0,6'   # 10:47 Duits (zomertijd)
+    - cron: '13 3 1 * *'     # maandelijks: houdt de planning actief
+  workflow_dispatch:
+    inputs:
+      taal:
+        description: 'Testmelding voor: it, fr, es of de (leeg = de eerstvolgende van vandaag)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: meldingen
+  cancel-in-progress: false
+
+jobs:
+  melding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installeer web-push
+        run: npm install --no-save --no-audit --no-fund web-push@3.6.7
+      - name: Stuur melding
+        run: node scripts/melding.mjs
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          TAAL: ${{ inputs.taal }}
+          PUSH_CONFIG: ${{ secrets.PUSH_CONFIG }}
+      # GitHub zet geplande workflows uit na 60 dagen zonder commits. Dit houdt hem aan.
+      - name: Houd de planning actief
+        if: github.event.schedule == '13 3 1 * *'
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/meldingen.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
