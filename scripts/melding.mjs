@@ -115,7 +115,6 @@ for (const c of configs) {
       vapidDetails: { subject: site, publicKey: c.publicKey, privateKey: c.privateKey },
       TTL: 3 * 60 * 60,
       urgency: 'high',
-      topic: bericht.tag.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32),
     });
     gelukt++;
     info(`Verstuurd naar ${c.apparaat || 'apparaat'}.`);
