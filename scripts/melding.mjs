@@ -54,9 +54,20 @@ function leesConfigs(ruw) {
   }
 }
 
+// Handmatige keuze: "it", "It", "Italiaans", "automatisch" … allemaal goed
+function leesTaal(invoer) {
+  const s = (invoer || '').trim().toLowerCase();
+  if (!s || s.startsWith('auto')) return '';
+  for (const [code, T] of Object.entries(TALEN)) {
+    if (s === code || s.startsWith(code + ' ') || T.naam.toLowerCase().startsWith(s)) return code;
+  }
+  waarschuw(`Onbekende taal "${invoer}"; ik kies automatisch.`);
+  return '';
+}
+
 const nu = amsterdam();
 const schedule = (process.env.SCHEDULE || '').trim();
-let taal = (process.env.TAAL || '').trim();
+let taal = leesTaal(process.env.TAAL);
 
 if (schedule) {
   const slot = SLOTS[schedule];

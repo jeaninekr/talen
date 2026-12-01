@@ -17,9 +17,16 @@ on:
   workflow_dispatch:
     inputs:
       taal:
-        description: 'Testmelding voor: it, fr, es of de (leeg = de eerstvolgende van vandaag)'
+        description: 'Testmelding voor welke taal?'
+        type: choice
         required: false
-        default: ''
+        default: 'automatisch'
+        options:
+          - automatisch
+          - it (Italiaans)
+          - fr (Frans)
+          - es (Spaans)
+          - de (Duits)
 
 permissions:
   contents: read
