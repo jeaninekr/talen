@@ -1,7 +1,19 @@
 // Vervoegingen opbouwen uit js/data/werkwoorden-data.js.
 // vervoeg(taal, infinitief, tijd) geeft 6 items terug (één per persoon):
 // null = vorm bestaat niet, anders een lijst met goede antwoorden (eerste = standaard).
-import { IT, ES, FR, DE } from './data/werkwoorden-data.js';
+import { IT, ES, FR, DE, VERTALING } from './data/werkwoorden-data.js';
+
+export function vertaling(taal, inf) {
+  return VERTALING[taal]?.[inf] || '';
+}
+
+// Hint bij de werkwoordoefening, met een voorbeeld in de taal zelf
+export const HINT = {
+  it: 'Bij wederkerende werkwoorden schrijf je het voornaamwoord erbij (bijv. <em lang="it">mi sveglio</em>, <em lang="it">ci siamo divertiti</em>).',
+  es: 'Bij wederkerende werkwoorden schrijf je het voornaamwoord erbij (bijv. <em lang="es">me levanto</em>, <em lang="es">nos hemos reído</em>).',
+  fr: 'Bij wederkerende werkwoorden schrijf je het voornaamwoord erbij, met elisie waar nodig (bijv. <em lang="fr">me lève</em>, <em lang="fr">m\'inquiète</em>, <em lang="fr">s\'est levée</em>). Het onderwerp (je, tu …) schrijf je niet.',
+  de: 'Bij scheidbare werkwoorden zet je het voorvoegsel erachter (bijv. <em lang="de">stehe auf</em>, <em lang="de">fing an</em>). Het onderwerp (ich, du …) schrijf je niet.',
+};
 
 const RUW = { it: IT, es: ES, fr: FR, de: DE };
 

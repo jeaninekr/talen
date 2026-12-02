@@ -307,3 +307,4 @@ section > h2 { margin-top: 18px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
+.blok h3 .vertaling { font-weight: 500; font-size: 15px; color: var(--zacht); font-style: italic; }

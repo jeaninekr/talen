@@ -812,3 +812,37 @@ praesens: stehe auf,stehst auf,steht auf,stehen auf,steht auf,stehen auf
 praeteritum: stand auf,standst auf|standest auf,stand auf,standen auf,standet auf,standen auf
 konjunktiv2: stünde auf|stände auf,stündest auf|ständest auf,stünde auf|stände auf,stünden auf|ständen auf,stündet auf|ständet auf,stünden auf|ständen auf
 `;
+
+// Nederlandse betekenis per werkwoord (getoond bij de oefening)
+export const VERTALING = {
+  it: {
+    essere: 'zijn', avere: 'hebben', fare: 'doen, maken', andare: 'gaan', venire: 'komen', dire: 'zeggen',
+    dare: 'geven', stare: 'zijn, blijven, staan', potere: 'kunnen', volere: 'willen', dovere: 'moeten',
+    sapere: 'weten', uscire: 'uitgaan, naar buiten gaan', rimanere: 'blijven', bere: 'drinken', scegliere: 'kiezen',
+    mettere: 'zetten, leggen', vivere: 'leven, wonen', parlare: 'praten, spreken', prendere: 'nemen',
+    finire: 'eindigen, afmaken', dormire: 'slapen', svegliarsi: 'wakker worden', divertirsi: 'zich vermaken',
+  },
+  es: {
+    haber: 'hebben (hulpwerkwoord)', ser: 'zijn', estar: 'zijn (toestand, plaats)', tener: 'hebben', hacer: 'doen, maken',
+    ir: 'gaan', decir: 'zeggen', venir: 'komen', poner: 'zetten, leggen', saber: 'weten', querer: 'willen, houden van',
+    poder: 'kunnen', salir: 'uitgaan, vertrekken', traer: 'meebrengen', conducir: '(auto)rijden', caber: 'passen (in)',
+    andar: 'lopen', 'oír': 'horen', huir: 'vluchten', pedir: 'vragen, bestellen', sentir: 'voelen', dormir: 'slapen',
+    satisfacer: 'tevredenstellen', prever: 'voorzien', hablar: 'praten, spreken', levantarse: 'opstaan',
+    'reírse': 'lachen', irse: 'weggaan',
+  },
+  fr: {
+    'être': 'zijn', avoir: 'hebben', aller: 'gaan', faire: 'doen, maken', venir: 'komen', pouvoir: 'kunnen',
+    vouloir: 'willen', devoir: 'moeten', savoir: 'weten', prendre: 'nemen', mettre: 'zetten, leggen', dire: 'zeggen',
+    voir: 'zien', partir: 'vertrekken', tenir: '(vast)houden', recevoir: 'ontvangen', appeler: 'roepen, bellen',
+    acheter: 'kopen', finir: 'eindigen, afmaken', croire: 'geloven', 'écrire': 'schrijven', vivre: 'leven, wonen',
+    'se lever': 'opstaan', "s'inquiéter": 'zich zorgen maken',
+  },
+  de: {
+    sein: 'zijn', haben: 'hebben', werden: 'worden', 'können': 'kunnen', 'müssen': 'moeten', wollen: 'willen',
+    'dürfen': 'mogen', sollen: 'moeten (opdracht), zouden', wissen: 'weten', gehen: 'gaan, lopen', kommen: 'komen',
+    fahren: 'rijden, gaan (met vervoer)', nehmen: 'nemen', geben: 'geven', sehen: 'zien', lesen: 'lezen',
+    sprechen: 'spreken', essen: 'eten', finden: 'vinden', bleiben: 'blijven', denken: 'denken', bringen: 'brengen',
+    laufen: 'lopen, rennen', treffen: 'ontmoeten, raken', helfen: 'helpen', schlafen: 'slapen', arbeiten: 'werken',
+    anfangen: 'beginnen', aufstehen: 'opstaan',
+  },
+};

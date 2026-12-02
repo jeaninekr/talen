@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { KANJI } from '../js/data/kanji.js';
 import { THEMAS, THEMA_VOLGORDE, woordenlijst } from '../js/data/woorden.js';
 import { LESPLAN, ONDERWERPEN } from '../js/data/lesplan.js';
-import { vervoeg, werkwoorden, TIJDEN, heeftTijd } from '../js/werkwoorden.js';
+import { vervoeg, werkwoorden, TIJDEN, heeftTijd, vertaling } from '../js/werkwoorden.js';
 import { takenVoor, opdracht, TALEN, kanjiIndex } from '../js/plan.js';
 import { romaji } from '../js/kanji-uitleg.js';
 
@@ -55,6 +55,7 @@ for (const taal of Object.keys(TIJDEN)) {
     }
   }
 }
+for (const taal of Object.keys(TIJDEN)) for (const v of werkwoorden(taal)) check(vertaling(taal, v), `${taal}: geen vertaling voor ${v}`);
 const vorm = (taal, v, t, i) => vervoeg(taal, v, t)[i][0];
 gelijk(vorm('it', 'essere', 'congiuntivo_imperfetto', 0), 'fossi', 'it essere cong. imperf.');
 gelijk(vorm('it', 'svegliarsi', 'passato_prossimo', 0), 'mi sono svegliato', 'it svegliarsi pass. pross.');

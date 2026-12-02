@@ -1,7 +1,7 @@
 import { TALEN, TYPES, START, takenVoor, opdracht, lokaleDatum, plusDagen, weekdag, naarDag, kanjiIndex, geplandType } from './plan.js';
 import { KANJI } from './data/kanji.js';
 import { STARTLOG } from './data/startlog.js';
-import { vervoeg, TIJDEN, personen, toonAntwoord } from './werkwoorden.js';
+import { vervoeg, TIJDEN, personen, toonAntwoord, vertaling, HINT } from './werkwoorden.js';
 import { woordenlijst } from './data/woorden.js';
 import { streekUitleg, SCHRIJFREGELS, romaji } from './kanji-uitleg.js';
 import { GITHUB_REPO, SECRET_NAAM } from './config.js';
@@ -404,12 +404,12 @@ function werkwoordOefening(el, o, T, basisLog, alleen = null, ronde = 1) {
         const vormen = vervoeg(taal, v, t);
         const labels = personen(taal, t);
         vormen.forEach((alts, i) => {
-          if (alts) items.push({ groep: `${esc(v)} <small>${esc(TIJDEN[taal][t])}</small>`, label: labels[i], alts, uitleg: `${v}, ${TIJDEN[taal][t]}, ${labels[i]}` });
+          if (alts) items.push({ groep: `${esc(v)} <span class="vertaling">${esc(vertaling(taal, v))}</span> <small>${esc(TIJDEN[taal][t])}</small>`, label: labels[i], alts, uitleg: `${v}, ${TIJDEN[taal][t]}, ${labels[i]}` });
         });
       }
     }
   }
-  const kop = ronde > 1 ? `<p class="banner">Herhaling ${ronde - 1}: alleen je fouten.</p>` : `<p class="klein">Vul alle vormen in. Bij wederkerende werkwoorden schrijf je het voornaamwoord erbij (bijv. <em>mi sveglio</em>).</p>`;
+  const kop = ronde > 1 ? `<p class="banner">Herhaling ${ronde - 1}: alleen je fouten.</p>` : `<p class="klein">Vul alle vormen in. ${HINT[taal]}</p>`;
   el.innerHTML = kop + '<div id="quiz"></div>';
   quiz($('#quiz', el), {
     taal,
@@ -850,7 +850,14 @@ route();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
-// Als de app de hele nacht openstaat: bij terugkeren de dag verversen
+// Terug in de app na een half uur of langer: herladen, zodat je de nieuwste versie en de juiste dag ziet.
+// (Je voortgang en concepten staan in de opslag van het toestel en blijven bewaard.)
+let verborgenSinds = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && (location.hash === '' || location.hash === '#/')) route();
+  if (document.visibilityState === 'hidden') {
+    verborgenSinds = Date.now();
+    return;
+  }
+  if (verborgenSinds && Date.now() - verborgenSinds > 30 * 60 * 1000) return location.reload();
+  if (location.hash === '' || location.hash === '#/') route();
 });
