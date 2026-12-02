@@ -106,8 +106,15 @@ a.kaart:active { transform: scale(0.99); }
 .chip.aan { background: var(--goed-bg); color: var(--goed); border-color: transparent; }
 
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 4px 0 6px; }
-.dag { text-align: center; font-size: 12px; color: var(--zacht); padding: 6px 0; border-radius: 10px; text-transform: capitalize; }
-.dag.vandaag { background: var(--kaart); color: var(--tekst); font-weight: 700; box-shadow: var(--schaduw); }
+.dag { text-align: center; font-size: 12px; color: var(--zacht); padding: 6px 0; border-radius: 10px; text-transform: capitalize; text-decoration: none; }
+a.dag:active { opacity: 0.6; }
+.dag.toekomst { opacity: 0.55; }
+.dag.vandaag { color: var(--accent); font-weight: 700; }
+.dag.gekozen { background: var(--kaart); color: var(--tekst); font-weight: 700; box-shadow: var(--schaduw); outline: 1px solid var(--lijn); }
+.kop-rij { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.dagnav { display: flex; gap: 6px; flex: none; }
+.dagnav .knop { width: 44px; justify-content: center; padding: 0; font-size: 24px; line-height: 1; }
+.dagnav .knop.uit { opacity: 0.35; }
 .stippen { display: flex; justify-content: center; gap: 3px; margin-top: 4px; min-height: 8px; }
 .stip { width: 8px; height: 8px; border-radius: 50%; background: var(--lijn); }
 .stip.klaar { background: var(--goed); }

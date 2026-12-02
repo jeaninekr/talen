@@ -190,6 +190,7 @@ function route() {
   const [deel, ...rest] = pad.split('/').map(decodeURIComponent);
   window.scrollTo(0, 0);
   if (deel === 'oefen') return toonOefening(rest[0], rest[1], rest[2]);
+  if (deel === 'dag') return toonVandaag(rest[0]);
   if (deel === 'kanji') return toonKanji(rest[0] !== undefined && rest[0] !== '' ? Number(rest[0]) : null);
   if (deel === 'voortgang') return toonVoortgang();
   if (deel === 'meer') return toonMeer();
@@ -197,9 +198,12 @@ function route() {
 }
 
 // ---- Vandaag ----
-function toonVandaag() {
+function toonVandaag(gevraagd) {
   zetNav('vandaag');
-  const dag = vandaag();
+  const echt = vandaag();
+  const dag = /^\d{4}-\d{2}-\d{2}$/.test(gevraagd || '') && gevraagd < echt ? gevraagd : echt;
+  const isVandaag = dag === echt;
+  const dagLink = (d) => (d === echt ? '#/' : `#/dag/${d}`);
   const taken = takenVoor(dag);
   const nu = tijdNu();
   const ki = kanjiIndex(dag);
@@ -207,7 +211,7 @@ function toonVandaag() {
   const ks = S.kanji[ki] || {};
   // Aan de beurt: de laatste taak waarvan de tijd al geweest is; anders de eerste die nog open staat
   const open = taken.filter((t) => !S.gedaan[`${dag}|${t.taal}`]);
-  const volgende = [...open].reverse().find((t) => t.tijd <= nu) || open[0];
+  const volgende = isVandaag ? [...open].reverse().find((t) => t.tijd <= nu) || open[0] : null;
 
   // weekoverzicht
   const maandag = plusDagen(dag, -((weekdag(dag) + 6) % 7));
@@ -217,11 +221,13 @@ function toonVandaag() {
     const stippen = takenVoor(d)
       .map((t) => {
         const klaar = S.gedaan[`${d}|${t.taal}`];
-        const cls = klaar ? 'klaar' : d < dag ? 'gemist' : 'open';
+        const cls = klaar ? 'klaar' : d < echt ? 'gemist' : 'open';
         return `<span class="stip ${cls}" title="${TALEN[t.taal].naam}: ${klaar ? 'gedaan' : 'nog niet'}"></span>`;
       })
       .join('');
-    week += `<div class="dag ${d === dag ? 'vandaag' : ''}"><span>${datumTekst(d, { weekday: 'short' }).slice(0, 2)}</span><div class="stippen">${stippen}</div></div>`;
+    const cls = `dag ${d === dag ? 'gekozen' : ''} ${d === echt ? 'vandaag' : ''}`;
+    const inhoud = `<span>${datumTekst(d, { weekday: 'short' }).slice(0, 2)}</span><div class="stippen">${stippen}</div>`;
+    week += d <= echt ? `<a class="${cls}" href="${dagLink(d)}" aria-label="${datumTekst(d)}">${inhoud}</a>` : `<div class="${cls} toekomst">${inhoud}</div>`;
   }
 
   const kaarten = taken
@@ -234,7 +240,7 @@ function toonVandaag() {
       return `<a class="kaart taak ${klaar ? 'klaar' : ''} ${isVolgende ? 'volgende' : ''}" href="#/oefen/${t.taal}/${dag}">
         <div class="taak-kop"><span class="vlag" aria-hidden="true">${T.vlag}</span>
           <div><h2>${T.naam} <span class="type">${t.type}</span></h2>
-          <p class="tijd">${t.tijd}${isVolgende && t.tijd <= nu ? ' · <strong>nu aan de beurt</strong>' : !klaar && !isVolgende && t.tijd <= nu ? ' · nog open' : ''}</p></div>
+          <p class="tijd">${t.tijd}${isVolgende && t.tijd <= nu ? ' · <strong>nu aan de beurt</strong>' : !klaar && !isVolgende && (!isVandaag || t.tijd <= nu) ? ' · nog open' : ''}</p></div>
           <span class="status">${klaar ? '✓ gedaan' : ''}</span></div>
         <p class="les">${esc(o.les.titel)}</p>
         <p class="detail">${esc(detail)}</p>
@@ -244,15 +250,22 @@ function toonVandaag() {
 
   const pushAan = S.push?.config;
   app.innerHTML = `
-    <header class="kop"><h1>Vandaag</h1><p class="sub">${datumTekst(dag)}</p></header>
-    <div class="week" aria-label="Deze week">${week}</div>
-    <a class="kaart kanji-kaart" href="#/kanji">
+    <header class="kop kop-rij">
+      <div><h1>${isVandaag ? 'Vandaag' : esc(datumTekst(dag, { weekday: 'long' }).replace(/^./, (c) => c.toUpperCase()))}</h1>
+      <p class="sub">${datumTekst(dag)}${isVandaag ? '' : ` · <a href="#/">naar vandaag</a>`}</p></div>
+      <div class="dagnav">
+        <a class="knop" href="${dagLink(plusDagen(dag, -1))}" aria-label="Vorige dag">‹</a>
+        ${isVandaag ? '<span class="knop uit" aria-hidden="true">›</span>' : `<a class="knop" href="${dagLink(plusDagen(dag, 1))}" aria-label="Volgende dag">›</a>`}
+      </div>
+    </header>
+    <div class="week" aria-label="Week">${week}</div>
+    <a class="kaart kanji-kaart" href="#/kanji/${ki}">
       <span class="kanji-mini" lang="ja">${k.kanji}</span>
-      <div><h2>Kanji van vandaag</h2><p>${esc(k.betekenis)}</p>
+      <div><h2>Kanji van ${isVandaag ? 'vandaag' : 'deze dag'}</h2><p>${esc(k.betekenis)}</p>
       <p class="chips"><span class="chip ${ks.geschreven ? 'aan' : ''}">${ks.geschreven ? '✓' : '○'} geschreven</span><span class="chip ${ks.kennen ? 'aan' : ''}">${ks.kennen ? '✓' : '○'} uit mijn hoofd</span></p></div>
     </a>
     ${kaarten}
-    ${pushAan ? '' : '<a class="kaart hint" href="#/meer">🔔 Zet de dagelijkse meldingen aan op je iPhone →</a>'}
+    ${pushAan || !isVandaag ? '' : '<a class="kaart hint" href="#/meer">🔔 Zet de dagelijkse meldingen aan op je iPhone →</a>'}
     <details class="extra"><summary>Extra oefenen</summary>
       <div class="extra-grid">${Object.values(TALEN)
         .map((T) => `<div><strong>${T.vlag} ${T.naam}</strong>${TYPES.map((ty) => `<a class="knop klein" href="#/oefen/${T.code}/${dag}/${ty}">${ty}</a>`).join('')}</div>`)
@@ -274,7 +287,7 @@ function toonOefening(taal, datum, typeKeuze) {
   const klaar = isGepland && S.gedaan[sleutel];
 
   app.innerHTML = `
-    <header class="kop"><a class="terug" href="#/">← Vandaag</a>
+    <header class="kop"><a class="terug" href="${datum === vandaag() ? '#/' : `#/dag/${datum}`}">← ${datum === vandaag() ? 'Vandaag' : esc(datumTekst(datum, { weekday: 'long', day: 'numeric', month: 'long' }))}</a>
       <h1><span aria-hidden="true">${T.vlag}</span> ${T.naam}</h1>
       <p class="sub">${datumTekst(datum)}${isGepland ? ' · ingepland' : ' · extra'} · ${T.niveau} → ${T.doel}</p>
     </header>
