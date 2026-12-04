@@ -1,5 +1,6 @@
 // Rooster en opdrachten. Werkt in de browser én in Node (voor de meldingen).
-import { LESPLAN, ONDERWERPEN } from './data/lesplan.js';
+import { LESPLAN } from './data/lesplan.js';
+import { VRAGEN, MOMENTEN, soortVoorTijd } from './data/dagboek.js';
 import { THEMA_VOLGORDE, THEMAS } from './data/woorden.js';
 import { KANJI, KANJI_START } from './data/kanji.js';
 import { werkwoorden, heeftTijd } from './werkwoorden.js';
@@ -106,14 +107,42 @@ export function kiesWerkwoorden(taal, tijden, n) {
   return gekozen;
 }
 
+// ---------- dagboekvragen voor de teksten ----------
+export function dagboekSoort(les) {
+  return les.dagboek || soortVoorTijd(les.tijden[0]);
+}
+
+// Vaste volgorde per taal, met {dag}/{straks} ingevuld voor het moment van die taal
+export function dagboekVragen(taal, soort) {
+  const m = MOMENTEN[TALEN[taal].moment];
+  return gehusseld(VRAGEN[soort], `dagboek-${taal}-${soort}`).map((v) => v.replace(/\{(dag|straks)\}/g, (_, k) => m[k]));
+}
+
+// Hoeveel ingeplande teksten met dezelfde soort vraag kwamen er al eerder?
+function telEerderSoort(taal, soort, datum) {
+  let n = 0;
+  for (let d = naarDag(START); d < naarDag(datum); d++) {
+    const dag = vanDag(d);
+    if (geplandType(taal, dag) === 'Tekst' && dagboekSoort(lesVoor(taal, dag)) === soort) n++;
+  }
+  return n;
+}
+
+// De vraag na x keer op "Andere vraag" tikken
+export function andereVraag(o, x = 0) {
+  return o.vragen[(o.vraagNr + x) % o.vragen.length];
+}
+
 // Volledige opdracht voor een taal, type en datum
 export function opdracht(taal, type, datum) {
   const les = lesVoor(taal, datum);
   const n = telEerder(taal, type, datum);
   const o = { taal, type, datum, les, nummer: n + 1 };
   if (type === 'Tekst') {
-    const lijst = ONDERWERPEN[taal];
-    o.onderwerp = lijst[n % lijst.length];
+    o.soort = dagboekSoort(les);
+    o.vragen = dagboekVragen(taal, o.soort);
+    o.vraagNr = telEerderSoort(taal, o.soort, datum);
+    o.onderwerp = o.vragen[o.vraagNr % o.vragen.length];
   } else if (type === 'Vocabulaire') {
     const volgorde = THEMA_VOLGORDE[taal];
     o.thema = THEMAS[volgorde[n % volgorde.length]];

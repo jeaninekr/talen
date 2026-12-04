@@ -2,9 +2,10 @@
 import fs from 'node:fs';
 import { KANJI } from '../js/data/kanji.js';
 import { THEMAS, THEMA_VOLGORDE, woordenlijst } from '../js/data/woorden.js';
-import { LESPLAN, ONDERWERPEN } from '../js/data/lesplan.js';
+import { LESPLAN } from '../js/data/lesplan.js';
+import { VRAGEN, SOORTEN } from '../js/data/dagboek.js';
 import { vervoeg, werkwoorden, TIJDEN, heeftTijd, vertaling } from '../js/werkwoorden.js';
-import { takenVoor, opdracht, TALEN, kanjiIndex } from '../js/plan.js';
+import { takenVoor, opdracht, TALEN, kanjiIndex, dagboekSoort, dagboekVragen } from '../js/plan.js';
 import { romaji } from '../js/kanji-uitleg.js';
 
 let fouten = 0;
@@ -43,7 +44,17 @@ for (const [taal, lessen] of Object.entries(LESPLAN)) {
     const n = werkwoorden(taal).filter((v) => les.tijden.every((t) => heeftTijd(taal, v, t))).length;
     check(n >= 3, `${taal}: te weinig werkwoorden voor "${les.titel}"`);
   }
-  check(ONDERWERPEN[taal].length >= 10, `${taal}: te weinig onderwerpen`);
+}
+
+// Dagboekvragen: elke les heeft een bestaande soort, alle {dag}/{straks} ingevuld, geen dubbele vragen
+for (const [soort, lijst] of Object.entries(VRAGEN)) {
+  check(SOORTEN[soort], `onbekende soort ${soort}`);
+  check(lijst.length >= 10, `${soort}: te weinig vragen`);
+  check(new Set(lijst).size === lijst.length, `${soort}: dubbele vraag`);
+}
+for (const [taal, lessen] of Object.entries(LESPLAN)) {
+  for (const les of lessen) check(VRAGEN[dagboekSoort(les)], `${taal}: geen dagboeksoort voor "${les.titel}"`);
+  for (const soort of Object.keys(VRAGEN)) for (const v of dagboekVragen(taal, soort)) check(!/[{}]/.test(v), `${taal}: niet ingevuld: ${v}`);
 }
 
 // Vervoegingen: elke tijd geeft 6 posities
@@ -86,6 +97,9 @@ gelijk(tekst('2026-12-12'), 'de:Vocabulaire', 'zaterdag even week');
 gelijk(tekst('2026-12-06'), 'de:Tekst', 'zondag');
 gelijk(TALEN.it.tijd + TALEN.fr.tijd + TALEN.es.tijd + TALEN.de.tijd, '07:3712:4119:4310:47', 'tijden');
 gelijk(opdracht('it', 'Tekst', '2026-12-03').nummer, 2, 'tweede Italiaanse tekst');
+gelijk(opdracht('it', 'Tekst', '2026-11-30').soort, 'verleden', 'it week 1: vertellen over je dag');
+gelijk(opdracht('it', 'Tekst', '2026-11-30').onderwerp.includes('gisteren') || !opdracht('it', 'Tekst', '2026-11-30').onderwerp.includes('{'), true, 'it ochtend: {dag} = gisteren');
+check(opdracht('it', 'Tekst', '2026-11-30').onderwerp !== opdracht('it', 'Tekst', '2026-12-03').onderwerp, 'it: twee teksten in week 1 krijgen een andere vraag');
 gelijk(kanjiIndex('2026-12-01'), 0, 'eerste kanji op 1 december');
 gelijk(romaji('しょうがっこう'), 'shougakkou', 'romaji');
 gelijk(romaji('ひと(つ)'), 'hito(tsu)', 'romaji met haakjes');
@@ -96,6 +110,7 @@ for (let d = 0; d < 400; d++) {
   for (const t of takenVoor(datum)) {
     const o = opdracht(t.taal, t.type, datum);
     if (t.type === 'Werkwoorden') check(o.werkwoorden.length === 3, `${datum} ${t.taal}: werkwoorden`);
+    if (t.type === 'Tekst') check(o.onderwerp && !/[{}]/.test(o.onderwerp), `${datum} ${t.taal}: dagboekvraag`);
   }
 }
 

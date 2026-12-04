@@ -12,6 +12,7 @@ const BASIS = [
   './js/kanji-uitleg.js',
   './js/data/kanji.js',
   './js/data/lesplan.js',
+  './js/data/dagboek.js',
   './js/data/startlog.js',
   './js/data/werkwoorden-data.js',
   './js/data/woorden.js',

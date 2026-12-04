@@ -1,4 +1,5 @@
-import { TALEN, TYPES, START, takenVoor, opdracht, lokaleDatum, plusDagen, weekdag, naarDag, kanjiIndex, geplandType } from './plan.js';
+import { TALEN, TYPES, START, takenVoor, opdracht, lokaleDatum, plusDagen, weekdag, naarDag, kanjiIndex, geplandType, andereVraag } from './plan.js';
+import { SOORTEN } from './data/dagboek.js';
 import { KANJI } from './data/kanji.js';
 import { STARTLOG } from './data/startlog.js';
 import { vervoeg, TIJDEN, personen, toonAntwoord, vertaling, HINT } from './werkwoorden.js';
@@ -27,6 +28,7 @@ function laad() {
   s.kanji ||= {};
   s.concept ||= {};
   s.gedaan ||= {};
+  s.vraag ||= {};
   if (!s.startGeladen) {
     const ids = new Set(s.log.map((e) => e.id));
     for (const e of STARTLOG) {
@@ -236,7 +238,7 @@ function toonVandaag(gevraagd) {
       const T = TALEN[t.taal];
       const klaar = S.gedaan[`${dag}|${t.taal}`];
       const isVolgende = volgende === t;
-      const detail = t.type === 'Tekst' ? o.onderwerp : t.type === 'Vocabulaire' ? `Thema: ${o.thema.titel}` : `${o.werkwoorden.join(', ')} · ${o.tijden.map((x) => TIJDEN[t.taal][x]).join(' + ')}`;
+      const detail = t.type === 'Tekst' ? andereVraag(o, S.vraag[`${dag}|${t.taal}`] || 0) : t.type === 'Vocabulaire' ? `Thema: ${o.thema.titel}` : `${o.werkwoorden.join(', ')} · ${o.tijden.map((x) => TIJDEN[t.taal][x]).join(' + ')}`;
       return `<a class="kaart taak ${klaar ? 'klaar' : ''} ${isVolgende ? 'volgende' : ''}" href="#/oefen/${t.taal}/${dag}">
         <div class="taak-kop"><span class="vlag" aria-hidden="true">${T.vlag}</span>
           <div><h2>${T.naam} <span class="type">${t.type}</span></h2>
@@ -309,14 +311,14 @@ function toonOefening(taal, datum, typeKeuze) {
 function claudePrompt(o, T, tekst) {
   return `Je bent mijn docent ${T.naam}. Mijn niveau is nu ${T.niveau}; mijn doel is ${T.doel} (${T.examen}) vóór ${datumTekst(T.deadline, { day: 'numeric', month: 'long', year: 'numeric' })}.
 
-Opdracht van ${datumTekst(o.datum)}: schrijftekst van ${T.woorden} woorden.
-Onderwerp: ${o.onderwerp}
+Opdracht van ${datumTekst(o.datum)}: een dagboektekst van ${T.woorden} woorden over mijn eigen leven.
+Dagboekvraag: ${o.onderwerp}
 Grammaticapunt van deze week: ${o.les.titel}
 
-Kijk mijn tekst na en antwoord in het Nederlands:
+Verbeter de taal, niet de inhoud. Kijk mijn tekst na en antwoord in het Nederlands:
 1. Mijn tekst met alle verbeteringen (verbeterde delen vet).
 2. Een tabel met elke fout: origineel | verbeterd | uitleg.
-3. Hoe goed gebruik ik het grammaticapunt van deze week?
+3. Hoe goed gebruik ik het grammaticapunt van deze week? Geef één of twee plekken in mijn tekst waar het nog had gekund.
 4. Een niveau-inschatting (ERK) en mijn grootste of vaakst terugkerende fout.
 5. Eén concrete tip voor mijn volgende tekst.
 Sluit af met precies één regel in dit formaat:
@@ -330,11 +332,13 @@ ${tekst.trim()}
 
 function tekstOefening(el, o, T, basisLog, sleutel) {
   const conceptSleutel = `${sleutel}|Tekst`;
+  o.onderwerp = andereVraag(o, S.vraag[sleutel] || 0);
   el.innerHTML = `
     <section class="opdracht">
-      <p class="label">Schrijfopdracht · ${T.woorden} woorden</p>
-      <h2 lang="${T.lang}">${esc(o.onderwerp)}</h2>
-      <p class="tip">Gebruik het grammaticapunt van deze week minstens drie keer. Lees je tekst daarna één keer hardop terug.</p>
+      <p class="label">Dagboek · ${esc(SOORTEN[o.soort].naam)} · ${T.woorden} woorden</p>
+      <h2 id="vraag">${esc(o.onderwerp)}</h2>
+      <p class="tip">${esc(SOORTEN[o.soort].hoe)} Verwerk het grammaticapunt van deze week minstens drie keer, en lees je tekst daarna één keer hardop terug.</p>
+      <button class="knop klein" id="andere" type="button">↻ Andere vraag</button>
     </section>
     <label class="veld"><span>Jouw tekst <span class="teller" id="teller">0 woorden</span></span>
       <textarea id="tekst" rows="12" lang="${T.lang}" spellcheck="false" autocapitalize="sentences" placeholder="Schrijf hier je tekst…">${esc(S.concept[conceptSleutel] || '')}</textarea></label>
@@ -368,6 +372,13 @@ function tekstOefening(el, o, T, basisLog, sleutel) {
   });
   teller();
   $('#woorden', el).addEventListener('input', (e) => (e.target.dataset.handmatig = '1'));
+
+  $('#andere', el).addEventListener('click', () => {
+    S.vraag[sleutel] = ((S.vraag[sleutel] || 0) + 1) % o.vragen.length;
+    bewaar();
+    o.onderwerp = andereVraag(o, S.vraag[sleutel]);
+    $('#vraag', el).textContent = o.onderwerp;
+  });
 
   $('#kopieer', el).addEventListener('click', () => {
     if (telWoorden(ta.value) < 10) return melding('Schrijf eerst je tekst.');
@@ -842,7 +853,7 @@ function toonMeer() {
       const data = JSON.parse(await f.text());
       if (!Array.isArray(data.log)) throw new Error('Dit is geen back-up van deze site.');
       if (!confirm(`Back-up met ${data.log.length} logregels terugzetten? Je huidige voortgang op dit apparaat wordt vervangen.`)) return;
-      S = { ...data, push: S.push, startGeladen: true };
+      S = { kanji: {}, concept: {}, gedaan: {}, vraag: {}, ...data, push: S.push, startGeladen: true };
       bewaar();
       melding('Back-up teruggezet ✓');
       toonMeer();

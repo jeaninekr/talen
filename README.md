@@ -16,7 +16,7 @@ Een website om elke dag te oefenen met Italiaans, Frans, Spaans en Duits, plus e
 - **Vandaag**: je opdrachten van vandaag, de kanji van de dag en een weekoverzicht.
 - **Werkwoorden**: drie werkwoorden in twee tijden, passend bij het grammaticapunt van de week. De site kijkt na (ook accenten), en je kunt daarna alleen je fouten opnieuw oefenen.
 - **Vocabulaire**: 15 woorden per thema, van Nederlands naar de doeltaal, met lidwoord. De site kijkt na.
-- **Tekst**: een schrijfopdracht met onderwerp en grammaticapunt. Met *Kopieer voor Claude* gaan de opdracht en je tekst naar Claude om te verbeteren. Claude sluit af met een `LOG:`-regel die je terugplakt in je logboek.
+- **Tekst**: een dagboekopdracht. Je schrijft over je eigen dag of iets wat je hebt meegemaakt, en de vraag past bij de grammatica van de week (verleden tijd → vertel over je dag, futuro → je plannen, condizionale → stel je voor…). Past de vraag niet bij je dag, tik dan op *Andere vraag*. Met *Kopieer voor Claude* gaan de opdracht en je tekst naar Claude om te verbeteren. Claude sluit af met een `LOG:`-regel die je terugplakt in je logboek.
 - **Kanji**: de kanji met betekenis, lezingen (met romaji), een voorbeeldwoord, een animatie van de streekvolgorde, per streek een uitleg in het Nederlands, en twee vinkjes: *geschreven* en *ken ik uit mijn hoofd*.
 - **Voortgang**: per taal het aantal opdrachten, teksten, fouten per 100 woorden, laatste niveau, weken tot de deadline, en je logboek. Het logboek uit de spreadsheet staat er al in.
 - **Meer**: meldingen aanzetten, back-up en tips.
@@ -59,7 +59,8 @@ Alles staat in `js/data`:
 
 | Bestand | Inhoud |
 |---|---|
-| `lesplan.js` | Grammaticapunt per week (met uitleg en werkwoordstijden) en onderwerpen voor teksten |
+| `lesplan.js` | Grammaticapunt per week (met uitleg en werkwoordstijden) |
+| `dagboek.js` | Dagboekvragen voor de teksten, per soort (verleden, heden, toekomst, wens, mening, advies) |
 | `woorden.js` | Woordenlijsten per thema (Nederlands, Italiaans, Spaans, Frans, Duits) |
 | `werkwoorden-data.js` | Vervoegingen. Samengestelde tijden maakt de site zelf. |
 | `kanji.js` | De kanji-reeks met betekenis, lezingen en voorbeeld |
